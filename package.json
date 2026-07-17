@@ -35,7 +35,7 @@
   "type": "commonjs",
   "repository": {
     "type": "git",
-    "url": "https://github.com/harveys-software/speedy-fulfil-client"
+    "url": "https://github.com/Harveys-Workwear/speedy-fulfil-client"
   },
   "publishConfig": {
     "access": "public"
