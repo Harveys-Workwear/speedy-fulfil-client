@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import SpeedyFulfilClient from "../src/index.js";
+import { detectLabelFormat } from "../src/labels/responses.js";
 
 const AUTH_BASE_URL = process.env.AUTH_BASE_URL!;
 const API_BASE_URL = process.env.API_BASE_URL!;
@@ -33,8 +34,13 @@ describe("Labels", () => {
         CONSIGNMENT_ID!,
       );
 
-      expect(result.postageBookingMethod).toBeTypeOf("string");
       expect(Array.isArray(result.postageLabels)).toBe(true);
+      expect(result.postageLabels.length).toBeGreaterThan(0);
+
+      for (const label of result.postageLabels) {
+        expect(label).toBeTypeOf("string");
+        expect(detectLabelFormat(label)).not.toBeNull();
+      }
     },
   );
 

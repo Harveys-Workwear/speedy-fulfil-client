@@ -1,6 +1,8 @@
 import { describe, it, expect } from "vitest";
 import {
   LabelsError,
+  LabelFormat,
+  detectLabelFormat,
   isPostageLabelsResponse,
   isLabelsErrorResponse,
   labelsErrorFromResponse,
@@ -28,7 +30,6 @@ describe("isPostageLabelsResponse", () => {
   it("returns true for a valid response", () => {
     expect(
       isPostageLabelsResponse({
-        postageBookingMethod: "ship_theory",
         postageLabels: ["base64pdf..."],
       }),
     ).toBe(true);
@@ -37,14 +38,9 @@ describe("isPostageLabelsResponse", () => {
   it("returns false when postageLabels is not an array", () => {
     expect(
       isPostageLabelsResponse({
-        postageBookingMethod: "ship_theory",
         postageLabels: "not an array",
       }),
     ).toBe(false);
-  });
-
-  it("returns false when postageBookingMethod is missing", () => {
-    expect(isPostageLabelsResponse({ postageLabels: [] })).toBe(false);
   });
 
   it("returns false for null", () => {
@@ -61,5 +57,23 @@ describe("isLabelsErrorResponse", () => {
 
   it("returns false for null", () => {
     expect(isLabelsErrorResponse(null)).toBe(false);
+  });
+});
+
+describe("detectLabelFormat", () => {
+  it("detects PNG from base64 magic bytes", () => {
+    expect(detectLabelFormat("iVBORw0KGgoAAAA")).toBe(LabelFormat.PNG);
+  });
+
+  it("detects PDF from base64 magic bytes", () => {
+    expect(detectLabelFormat("JVBERi0xLjQK")).toBe(LabelFormat.PDF);
+  });
+
+  it("detects ZPL from ^XA prefix", () => {
+    expect(detectLabelFormat("^XA^FO50,50")).toBe(LabelFormat.ZPL);
+  });
+
+  it("returns null for unrecognized content", () => {
+    expect(detectLabelFormat("garbage")).toBeNull();
   });
 });

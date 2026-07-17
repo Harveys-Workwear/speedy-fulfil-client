@@ -1,8 +1,28 @@
 import { createErrorLookup, lookupError } from "@/lib/errors";
 
 interface PostageLabelsResponse {
-  postageBookingMethod: string;
+  postageBookingMethod?: string;
   postageLabels: string[];
+}
+
+/** Detected format of a postage label. */
+enum LabelFormat {
+  PDF = "pdf",
+  PNG = "png",
+  ZPL = "zpl",
+}
+
+/**
+ * Detect the format of a postage label string by its content prefix.
+ * - PDFs start with base64 of `%PDF-` → `JVBERi0`
+ * - PNGs start with the PNG magic bytes → `iVBORw0KGgo`
+ * - ZPL commands start with `^XA`
+ */
+function detectLabelFormat(label: string): LabelFormat | null {
+  if (label.startsWith("JVBERi0")) return LabelFormat.PDF;
+  if (label.startsWith("iVBORw0KGgo")) return LabelFormat.PNG;
+  if (label.startsWith("^XA")) return LabelFormat.ZPL;
+  return null;
 }
 
 const LabelsErrorMap = {
@@ -49,9 +69,6 @@ function isPostageLabelsResponse(
   return (
     typeof response === "object" &&
     response !== null &&
-    "postageBookingMethod" in response &&
-    typeof (response as PostageLabelsResponse).postageBookingMethod ===
-      "string" &&
     "postageLabels" in response &&
     Array.isArray((response as PostageLabelsResponse).postageLabels)
   );
@@ -74,6 +91,8 @@ export {
   type LabelsErrorType,
   LabelsErrorMap,
   LabelsError,
+  LabelFormat,
+  detectLabelFormat,
   labelsErrorFromResponse,
   isPostageLabelsResponse,
   isLabelsErrorResponse,

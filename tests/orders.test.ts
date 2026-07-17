@@ -46,17 +46,17 @@ describe("Orders", () => {
           deliveryCity: "Manchester",
           deliveryCountryCode: "GB",
           deliveryPostcode: "M1 2AD",
-          orderRef: `test-ref-${Date.now()}`,
+          orderRef: `test-${Date.now().toString(36)}`,
           emailAddress: "test@example.com",
           orderLines: [
             {
               qty: 1,
               speedyFreightReference: SPEEDY_FREIGHT_REFERENCE!,
               dimensions: {
-                weight: "0.25",
-                length: "15",
-                height: "5",
-                width: "10",
+                weight: "0.1",
+                length: "0.1",
+                height: "0.1",
+                width: "0.1",
               },
             },
           ],
@@ -64,15 +64,46 @@ describe("Orders", () => {
       ],
     });
 
-    expect(order.orderId).toBeTypeOf("string");
-    expect(order.orderId.length).toBeGreaterThan(0);
+    expect(Array.isArray(order)).toBe(true);
+    expect(order.length).toBeGreaterThan(0);
+    expect(order[0]!.orderId).toBeTypeOf("number");
+    expect(order[0]!.orderRef).toBeTypeOf("string");
+    expect(order[0]!.consignments).toBeInstanceOf(Array);
+    expect(order[0]!.consignments.length).toBeGreaterThan(0);
+    expect(order[0]!.consignments[0]!.trackingNo).toBeTypeOf("string");
   });
 
   it("rejects an order with missing required fields", async () => {
     await expect(
       client.createOrder(API_CLIENT_ID, {
         clientIntegrationId: API_CLIENT_INTEGRATION_ID,
-        orders: [],
+        orders: [
+          {
+            // Missing: billingFirstname, billingLastname, etc.
+            salesChannelId: API_CLIENT_SALES_CHANNEL_ID,
+            shippingPrice: 0,
+            discount: 0,
+            orderCurrency: "GBP",
+            orderDate: new Date().toISOString(),
+            salesChannelOrderRef: `test-${Date.now()}`,
+            salesChannelShippingOption: "Economy",
+            billingFirstname: "",
+            billingLastname: "",
+            billingAddress1: "",
+            billingCity: "",
+            billingCountryCode: "GB",
+            billingPostcode: "",
+            deliveryFirstname: "",
+            deliveryLastname: "",
+            deliveryAddress1: "",
+            deliveryCity: "",
+            deliveryCountryCode: "GB",
+            deliveryPostcode: "",
+            orderRef: `test-${Date.now().toString(36)}`,
+            emailAddress: "",
+            orderLines: [],
+          } as any,
+        ],
       }),
     ).rejects.toThrow();
   });

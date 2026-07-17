@@ -1,7 +1,15 @@
 import { createErrorLookup, lookupError } from "@/lib/errors";
 
 interface OrderResponse {
-  orderId: string;
+  orderId: number;
+  orderRef: string;
+  salesChannelOrderRef: string;
+  consignments: {
+    consignmentId: number;
+    labelURL: string;
+    trackingNo: string;
+    trackingUrl: string;
+  }[];
 }
 
 const OrderErrorMap = {
@@ -36,12 +44,24 @@ function orderErrorFromResponse(response: OrderErrorResponse): OrderError {
   return new OrderError(type, `Unknown error: ${response.error}`);
 }
 
-function isOrderResponse(response: unknown): response is OrderResponse {
+function isOrderResponse(
+  response: unknown,
+): response is OrderResponse[] {
   return (
-    typeof response === "object" &&
-    response !== null &&
-    "orderId" in response &&
-    typeof (response as OrderResponse).orderId === "string"
+    Array.isArray(response) &&
+    response.every(
+      (item) =>
+        typeof item === "object" &&
+        item !== null &&
+        "orderId" in item &&
+        typeof (item as OrderResponse).orderId === "number" &&
+        "orderRef" in item &&
+        typeof (item as OrderResponse).orderRef === "string" &&
+        "salesChannelOrderRef" in item &&
+        typeof (item as OrderResponse).salesChannelOrderRef === "string" &&
+        "consignments" in item &&
+        Array.isArray((item as OrderResponse).consignments),
+    )
   );
 }
 

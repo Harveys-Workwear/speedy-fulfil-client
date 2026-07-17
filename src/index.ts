@@ -113,7 +113,7 @@ class SpeedyFulfilClient {
     clientId: number,
     body: CreateOrderRequestBody,
     international?: boolean,
-  ): Promise<OrderResponse> {
+  ): Promise<OrderResponse[]> {
     return authenticatedRequest(
       this.baseUrl,
       await this.getOrRefreshToken(),

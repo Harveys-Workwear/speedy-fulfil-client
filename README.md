@@ -118,11 +118,21 @@ import { MemoryTokenStore } from "@harveys-software/speedy-fulfil-client";
 Creates one or more orders for a client. Set `international` to `true` for non-UK shipments.
 
 ```typescript
-const order = await client.createOrder(129, {
+const orders = await client.createOrder(129, {
   clientIntegrationId: 114,
   orders: [/* ... */],
 });
-// => { orderId: "12345" }
+// => [{
+//   orderId: 1386560,
+//   orderRef: "order-ref-004",
+//   salesChannelOrderRef: "order-ref-004",
+//   consignments: [{
+//     consignmentId: 73870,
+//     labelURL: "https://api.speedyfulfil.com/.../postage-labels",
+//     trackingNo: "7991600022",
+//     trackingUrl: "https://my.dxdelivery.com/?tn=7991600022",
+//   }],
+// }]
 ```
 
 ### `client.cancelCourier(clientId, consignmentId, body)`
@@ -140,7 +150,7 @@ Fetches postage labels (PDF, PNG, or ZPL) for a consignment.
 
 ```typescript
 const labels = await client.getPostageLabels(32, 1, 12345);
-// => { postageBookingMethod: "ship_theory", postageLabels: ["base64pdf..."] }
+// => { postageLabels: ["base64pdf..."] }
 ```
 
 ### `client.getTracking(clientId, body)`

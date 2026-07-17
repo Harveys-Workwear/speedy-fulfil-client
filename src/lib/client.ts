@@ -39,7 +39,13 @@ async function authenticatedRequest<T>(
   }
 
   if (!validate(data)) {
-    throw new Error("Invalid response from server");
+    const preview =
+      typeof data === "string"
+        ? data.slice(0, 500)
+        : JSON.stringify(data).slice(0, 500);
+    throw new Error(
+      `Invalid response from server (${response.status} ${response.statusText}): ${preview}...`,
+    );
   }
 
   return data;

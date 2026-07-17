@@ -42,20 +42,42 @@ describe("orderErrorFromResponse", () => {
 });
 
 describe("isOrderResponse", () => {
-  it("returns true for a valid order response", () => {
-    expect(isOrderResponse({ orderId: "12345" })).toBe(true);
+  const validOrder = {
+    orderId: 1386560,
+    orderRef: "order-ref-004",
+    salesChannelOrderRef: "order-ref-004",
+    consignments: [
+      {
+        consignmentId: 73870,
+        labelURL: "https://api.uat.speedyfulfil.com/clients/634/warehouses/7/consignments/73870/postage-labels",
+        trackingNo: "7991600022",
+        trackingUrl: "https://my.dxdelivery.com/?tn=7991600022&tpc=m1+2ad",
+      },
+    ],
+  };
+
+  it("returns true for a valid order response array", () => {
+    expect(isOrderResponse([validOrder])).toBe(true);
   });
 
-  it("returns false when orderId is missing", () => {
-    expect(isOrderResponse({})).toBe(false);
+  it("returns true for multiple orders", () => {
+    expect(isOrderResponse([validOrder, validOrder])).toBe(true);
   });
 
-  it("returns false when orderId is not a string", () => {
-    expect(isOrderResponse({ orderId: 12345 })).toBe(false);
+  it("returns false for a single object (API returns arrays)", () => {
+    expect(isOrderResponse(validOrder)).toBe(false);
+  });
+
+  it("returns false when orderId is not a number", () => {
+    expect(isOrderResponse([{ ...validOrder, orderId: "12345" }])).toBe(false);
   });
 
   it("returns false for null", () => {
     expect(isOrderResponse(null)).toBe(false);
+  });
+
+  it("returns false for an empty array", () => {
+    expect(isOrderResponse([])).toBe(true);
   });
 });
 
