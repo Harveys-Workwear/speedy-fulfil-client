@@ -1,7 +1,17 @@
-const CREATE_ORDER = (clientId: number, international?: boolean) => ({
-  path: `/parcels-clients/${clientId}/orders${international ? "?international=true" : ""}`,
-  method: "POST" as const,
-});
+const CREATE_ORDER = (
+  clientId: number,
+  international?: boolean,
+  labelFormat?: "pdf" | "png" | "zpl",
+) => {
+  const params = new URLSearchParams();
+  if (international) params.set("international", "true");
+  if (labelFormat) params.set("labelFormat", labelFormat);
+  const qs = params.toString();
+  return {
+    path: `/parcels-clients/${clientId}/orders${qs ? `?${qs}` : ""}`,
+    method: "POST" as const,
+  };
+};
 
 interface CreateOrderRequestBody {
   clientIntegrationId: number;

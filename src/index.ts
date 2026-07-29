@@ -113,11 +113,12 @@ class SpeedyFulfilClient {
     clientId: number,
     body: CreateOrderRequestBody,
     international?: boolean,
+    labelFormat?: "pdf" | "png" | "zpl",
   ): Promise<OrderResponse[]> {
     return authenticatedRequest(
       this.baseUrl,
       await this.getOrRefreshToken(),
-      CREATE_ORDER(clientId, international),
+      CREATE_ORDER(clientId, international, labelFormat),
       body as unknown as Record<string, unknown>,
       isOrderResponse,
       (data) => {
